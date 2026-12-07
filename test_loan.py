@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 import numpy as np
-from loan_analysis import load,split,FEATURES,EXCLUDED,TARGET,GROUP,ID,diagnostic,reliability,metrics
+from loan_analysis import load,split,FEATURES,EXCLUDED,TARGET,GROUP,ID,diagnostic,reliability,metrics,bootstrap_ap,source_checks
 
 ROOT=Path(__file__).parent
 
@@ -44,6 +44,26 @@ class LoanTests(unittest.TestCase):
         result=metrics([0,0,0,1],np.full(4,.25))
         self.assertAlmostEqual(result["average_precision"],.25)
         self.assertEqual(result["roc_auc"],.5)
+
+    def test_invalid_scores(self):
+        for p in ([float("nan"),.2],[1.2,.1],[.1]):
+            with self.assertRaises(ValueError):
+                diagnostic([0,1],p,.5)
+
+    def test_bootstrap_baseline_lift(self):
+        y=[0,1,0,1,0,1]
+        a=bootstrap_ap(y,[.5]*6,["a","a","b","b","c","c"],repeats=30)
+        self.assertEqual(a["lift_over_prevalence_interval"],[0.,0.])
+        self.assertEqual(a,bootstrap_ap(y,[.5]*6,["a","a","b","b","c","c"],repeats=30))
+
+    def test_source_checks_reconcile(self):
+        train,test=split(self.frame)
+        external=load(ROOT/"test.csv",labelled=False)
+        report=source_checks(self.frame,external,train,test)
+        self.assertEqual(report["labelled"]["distinct_batches"],41)
+        self.assertEqual(report["unlabelled"]["distinct_batches"],41)
+        self.assertLessEqual(report["holdout_feature_matches"],len(test))
+        self.assertGreaterEqual(report["labelled"]["grade_subgrade_prefix_mismatch"],0)
 
 if __name__=="__main__":
     unittest.main()

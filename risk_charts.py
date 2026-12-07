@@ -37,4 +37,21 @@ def render(report,curves,output):
     ax.set(xlim=(0,limit),ylim=(0,limit),xlabel="Mean model score",ylabel="Observed positive label share")
     ax.set_title("Score reliability on held-out batches",loc="left")
     ax.legend(frameon=False)
+    # Mark sparse bins explicitly rather than imply their estimates are stable.
+    for v in data:
+        if v["n"]<30:
+            ax.annotate(f'n={v["n"]}',(v["mean_score"],v["observed_rate"]),
+                        xytext=(3,9),textcoords="offset points",fontsize=9)
     fig.savefig(output/"score_reliability.png",dpi=160);plt.close(fig)
+    fig,ax=plt.subplots(figsize=(8.5,4.8),layout="constrained")
+    batches=report["test"][report["selected"]]["batch_metrics"]
+    batches=sorted(batches,key=lambda v:v["ap_lift"])
+    vals=[v["ap_lift"] for v in batches]
+    y=np.arange(len(batches))
+    ax.barh(y,vals,color=["#344e70" if v>=0 else "#a26943" for v in vals])
+    ax.axvline(0,color="#666",linewidth=1)
+    ax.set_yticks(y,[f'Batch {i+1} (n={v["n"]:,})' for i,v in enumerate(batches)])
+    ax.set_xlabel("Average precision minus positive label prevalence")
+    ax.set_title("Model improvement varies across held-out batches",loc="left")
+    ax.grid(axis="x",alpha=.18);ax.set_axisbelow(True)
+    fig.savefig(output/"batch_lift.png",dpi=160);plt.close(fig)

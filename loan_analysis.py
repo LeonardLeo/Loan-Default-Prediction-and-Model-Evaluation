@@ -91,7 +91,12 @@ def metrics(y,p):
 
 
 def diagnostic(y,p,threshold):
-    y=np.asarray(y,dtype=int);flag=np.asarray(p)>=threshold
+    y=np.asarray(y);p=np.asarray(p,dtype=float)
+    if y.ndim!=1 or p.shape!=y.shape or not len(y) or not np.isin(y,[0,1]).all():
+        raise ValueError("Expected aligned nonempty binary labels and scores")
+    if not np.isfinite(p).all() or np.any((p<0)|(p>1)) or not 0<=threshold<=1:
+        raise ValueError("Expected finite scores and threshold in [0,1]")
+    flag=p>=threshold
     tp=int(np.sum(flag&(y==1)));fp=int(np.sum(flag&(y==0)))
     fn=int(np.sum(~flag&(y==1)));tn=int(np.sum(~flag&(y==0)))
     return {"threshold":float(threshold),"flagged":tp+fp,"true_positive":tp,
@@ -112,13 +117,38 @@ def bootstrap_ap(y,p,groups,repeats=300,seed=42):
     """Batch resampling; intervals descriptive given the small number of batches."""
     y=np.asarray(y);p=np.asarray(p);groups=np.asarray(groups)
     labels=np.unique(groups);indices=[np.flatnonzero(groups==g) for g in labels]
-    rng=np.random.default_rng(seed);draws=[]
+    rng=np.random.default_rng(seed);draws=[];lifts=[]
     for _ in range(repeats):
         ix=np.concatenate([indices[i] for i in rng.integers(0,len(labels),len(labels))])
         if len(np.unique(y[ix]))==2:
-            draws.append(average_precision_score(y[ix],p[ix]))
+            ap=average_precision_score(y[ix],p[ix])
+            draws.append(ap)
+            lifts.append(ap-float(np.mean(y[ix])))
     return {"batches":len(labels),"replicates":len(draws),
-            "interval":np.quantile(draws,[.025,.975]).tolist() if draws else None}
+            "interval":np.quantile(draws,[.025,.975]).tolist() if draws else None,
+            "lift_over_prevalence_interval":np.quantile(lifts,[.025,.975]).tolist() if lifts else None}
+
+
+def source_checks(frame, external, train, test):
+    """Report aggregate consistency issues without exposing record-level values."""
+    result={}
+    for name,data in (("labelled",frame),("unlabelled",external)):
+        d={"missing_candidate_values":int(data[FEATURES].isna().sum().sum()),
+           "duplicate_candidate_rows":int(data.duplicated(FEATURES).sum()),
+           "distinct_batches":int(data[GROUP].nunique())}
+        if {"Grade","Sub Grade"}.issubset(data.columns):
+            grade=data["Grade"].astype("string").str.strip()
+            sub=data["Sub Grade"].astype("string").str.strip()
+            known=grade.notna()&sub.notna()
+            d["grade_subgrade_prefix_mismatch"]=int((known&(grade!=sub.str[0])).sum())
+        if "Funded Amount" in data:
+            d["funded_above_loan_amount"]=int((pd.to_numeric(data["Funded Amount"],errors="coerce")>data["Loan Amount"]).sum())
+        result[name]=d
+    # Exact feature matches can be different borrowers; count them, do not assume identity.
+    unique_train=train[FEATURES].drop_duplicates()
+    hits=test[FEATURES].merge(unique_train,on=FEATURES,how="inner")
+    result["holdout_feature_matches"]=int(len(hits))
+    return result
 
 
 def evaluate(frame, external):
@@ -152,7 +182,8 @@ def evaluate(frame, external):
             results[name]["reliability"]=reliability(test[TARGET],p)
             results[name]["batch_bootstrap_ap"]=bootstrap_ap(test[TARGET],p,test[GROUP])
             results[name]["batch_metrics"]=[{"n":len(g),"positives":int(g[TARGET].sum()),
-                **metrics(g[TARGET],p[g.index])}
+                **metrics(g[TARGET],p[g.index]),
+                "ap_lift":float(average_precision_score(g[TARGET],p[g.index])-g[TARGET].mean())}
                 for _,g in test.groupby(GROUP) if g[TARGET].nunique()==2]
     audit={"labelled_records":len(frame),"positive_labels":int(frame[TARGET].sum()),
            "labelled_batches":int(frame[GROUP].nunique()),"unlabelled_records":len(external),
@@ -161,7 +192,8 @@ def evaluate(frame, external):
            "test_batches":int(test[GROUP].nunique()),"batch_overlap":0,
            "features":FEATURES,"excluded_fields":EXCLUDED,
            "unlabelled_batch_overlap":len(set(frame[GROUP])&set(external[GROUP]))}
-    return {"audit":audit,"training_cv":cv,"selected":chosen,"test":results,
+    return {"audit":audit,"source_checks":source_checks(frame,external,train,test),
+            "training_cv":cv,"selected":chosen,"test":results,
             "notes":["Positive label means the value 1 in the supplied Loan Status field.",
                      "No verified origination timestamps, observation horizon, label definition or source provenance.",
                      "Batch holdout is not a temporal validation or an independent borrower split.",
