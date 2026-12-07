@@ -24,6 +24,8 @@ with sync_playwright() as p:
                 page.locator("#overview details summary").click()
             if view=="thresholds":
                 assert "1,111" in page.locator("#counts").inner_text()
+                assert "Precision" in page.locator(".chart-key").inner_text()
+                assert "Recall" in page.locator(".chart-key").inner_text()
                 page.locator("#percentile").select_option("50")
                 v=next(x for x in d["diagnostics"]["gradient_boosting"]["thresholds"] if x["percentile"]==50)
                 assert f'{v["flagged"]:,}' in page.locator("#counts").inner_text()
@@ -34,11 +36,19 @@ with sync_playwright() as p:
                 page.locator("#percentile").select_option("90")
             if view=="reliability":
                 assert page.locator("#cal-table tr").count()==10
+                if device=="mobile":
+                    page.locator("#cal-details summary").click()
+                    assert page.locator("#cal-table").is_visible()
+                    page.locator("#cal-details summary").click()
                 page.locator("#reliability-model").select_option("logistic")
                 assert page.locator("#cal-table tr").count()==len(d["diagnostics"]["logistic"]["reliability"])
                 page.locator("#reliability-model").select_option("gradient_boosting")
             if view=="quality":
                 assert page.locator("#features li").count()==12
+                if device=="mobile":
+                    page.locator("#input-details summary").click()
+                    assert page.locator("#features").is_visible()
+                    page.locator("#input-details summary").click()
                 assert "53,437" in page.locator("#quality-bars").inner_text()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
             assert not errors,errors

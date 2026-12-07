@@ -46,7 +46,7 @@ def verify(published=Path("docs/results"), generated=Path("results")):
     compare(json.loads((published/"metrics.json").read_text()),
             json.loads((generated/"metrics.json").read_text()))
     for name in CHARTS:
-        diff = chart_difference(published/f"{name}.jpg", generated/f"{name}.png")
+        diff = chart_difference(published/"reference_charts"/f"{name}.jpg", generated/f"{name}.png")
         # Allow compression and small rendering differences, not wholesale changes.
         if diff > 6:
             raise ValueError(f"{name}: mean pixel difference {diff:.2f} exceeds 6")
