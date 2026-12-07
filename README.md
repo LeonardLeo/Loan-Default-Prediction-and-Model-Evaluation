@@ -1,6 +1,6 @@
 # Loan Default Prediction and Model Evaluation
 
-This project examines whether the information in a loan dataset can distinguish records labelled as defaults from other loans. Logistic regression and gradient boosting are compared against a simple baseline, using enrolment batches that were not seen during training.
+I wanted to find out how much the information in this loan dataset actually tells us about default. I compared logistic regression and gradient boosting with a simple baseline, keeping entire enrolment batches out of training so I could see how the models performed on different batches of records.
 
 ## Dataset
 
@@ -53,9 +53,10 @@ An illustrative threshold was chosen from the training-fold scores, using their 
 python -m pip install -r requirements.txt
 python -m unittest -v test_loan
 python loan_analysis.py
+python verify_results.py
 ```
 
-The script writes aggregate statistics and four charts to `results/`. The [recorded metrics](docs/results/metrics.json) include class counts, data checks, fold results and score diagnostics. No fitted model, individual prediction or record identifier is exported.
+The script writes aggregate statistics and four charts to `results/`. The verification command compares the new results with the published metrics and checks that the corresponding charts agree. The [recorded metrics](docs/results/metrics.json) include class counts, data checks, fold results and score diagnostics. No fitted model, individual prediction or record identifier is exported.
 
 ## Conclusion
 
@@ -63,4 +64,4 @@ The available inputs provide little evidence of useful predictive performance. B
 
 This is an offline model evaluation study. It is not suitable for use in credit decisions. The original source and permission to redistribute the supplied files remain unverified.
 
-[Automated tests and analysis results](https://github.com/LeonardLeo/Loan-Default-Prediction-with-Machine-Learning-and-Taipy-Integration/actions/runs/47899205380)
+[Automated tests and analysis results](https://github.com/LeonardLeo/Loan-Default-Prediction-and-Model-Evaluation/actions)
