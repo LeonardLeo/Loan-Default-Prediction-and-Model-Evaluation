@@ -1,0 +1,361 @@
+{
+  "audit": {
+    "labelled_records": 67463,
+    "positive_labels": 6241,
+    "labelled_batches": 41,
+    "unlabelled_records": 28913,
+    "record_id_overlap": 0,
+    "train_rows": 54215,
+    "test_rows": 13248,
+    "train_batches": 33,
+    "test_batches": 8,
+    "batch_overlap": 0,
+    "features": [
+      "Loan Amount",
+      "Term",
+      "Debit to Income",
+      "Delinquency - two years",
+      "Inquires - six months",
+      "Open Account",
+      "Public Record",
+      "Revolving Balance",
+      "Revolving Utilities",
+      "Total Accounts",
+      "Verification Status",
+      "Application Type"
+    ],
+    "excluded_fields": [
+      "Funded Amount",
+      "Funded Amount Investor",
+      "Interest Rate",
+      "Grade",
+      "Sub Grade",
+      "Employment Duration",
+      "Home Ownership",
+      "Payment Plan",
+      "Loan Title",
+      "Initial List Status",
+      "Total Received Interest",
+      "Total Received Late Fee",
+      "Recoveries",
+      "Collection Recovery Fee",
+      "Collection 12 months Medical",
+      "Last week Pay",
+      "Accounts Delinquent",
+      "Total Collection Amount",
+      "Total Current Balance",
+      "Total Revolving Credit Limit"
+    ],
+    "unlabelled_batch_overlap": 41
+  },
+  "source_checks": {
+    "labelled": {
+      "missing_candidate_values": 0,
+      "duplicate_candidate_rows": 0,
+      "distinct_batches": 41,
+      "grade_subgrade_prefix_mismatch": 53437,
+      "funded_above_loan_amount": 31166
+    },
+    "unlabelled": {
+      "missing_candidate_values": 0,
+      "duplicate_candidate_rows": 0,
+      "distinct_batches": 41,
+      "grade_subgrade_prefix_mismatch": 16961,
+      "funded_above_loan_amount": 9909
+    },
+    "holdout_feature_matches": 0
+  },
+  "training_cv": {
+    "prevalence": {
+      "folds": [
+        {
+          "average_precision": 0.09427899686520376,
+          "roc_auc": 0.5,
+          "brier": 0.08539310600171862,
+          "mean_score": 0.09265468580388371,
+          "prevalence": 0.09427899686520376
+        },
+        {
+          "average_precision": 0.09287549006353928,
+          "roc_auc": 0.5,
+          "brier": 0.0842496827363036,
+          "mean_score": 0.09309758758022375,
+          "prevalence": 0.09287549006353928
+        },
+        {
+          "average_precision": 0.09307405058831819,
+          "roc_auc": 0.5,
+          "brier": 0.08441127421681688,
+          "mean_score": 0.09302383688971069,
+          "prevalence": 0.09307405058831819
+        },
+        {
+          "average_precision": 0.09191530317613089,
+          "roc_auc": 0.5,
+          "brier": 0.08346900212211636,
+          "mean_score": 0.09337197882482573,
+          "prevalence": 0.09191530317613089
+        }
+      ],
+      "mean_ap": 0.09303596017329803
+    },
+    "logistic": {
+      "folds": [
+        {
+          "average_precision": 0.09409550670399945,
+          "roc_auc": 0.49047875825420156,
+          "brier": 0.08543704050531543,
+          "mean_score": 0.09272788068132119,
+          "prevalence": 0.09427899686520376
+        },
+        {
+          "average_precision": 0.09464408753954101,
+          "roc_auc": 0.49651040073582847,
+          "brier": 0.08428233785862278,
+          "mean_score": 0.09312364054639206,
+          "prevalence": 0.09287549006353928
+        },
+        {
+          "average_precision": 0.09501773689550275,
+          "roc_auc": 0.5012703547277826,
+          "brier": 0.08443523588986716,
+          "mean_score": 0.09299827868798276,
+          "prevalence": 0.09307405058831819
+        },
+        {
+          "average_precision": 0.09168572510759451,
+          "roc_auc": 0.4923143809038481,
+          "brier": 0.08350630680251082,
+          "mean_score": 0.09340976094667357,
+          "prevalence": 0.09191530317613089
+        }
+      ],
+      "mean_ap": 0.09386076406165944
+    },
+    "gradient_boosting": {
+      "folds": [
+        {
+          "average_precision": 0.09848171037314878,
+          "roc_auc": 0.5136060227269212,
+          "brier": 0.08572213564601973,
+          "mean_score": 0.0922604341290659,
+          "prevalence": 0.09427899686520376
+        },
+        {
+          "average_precision": 0.0979975957384452,
+          "roc_auc": 0.5215825301479249,
+          "brier": 0.08448511107996082,
+          "mean_score": 0.09335120646091365,
+          "prevalence": 0.09287549006353928
+        },
+        {
+          "average_precision": 0.09883529159384363,
+          "roc_auc": 0.5224999400138038,
+          "brier": 0.08461722618693494,
+          "mean_score": 0.09266435746464168,
+          "prevalence": 0.09307405058831819
+        },
+        {
+          "average_precision": 0.09523908200572893,
+          "roc_auc": 0.5111289685127073,
+          "brier": 0.08381815784964189,
+          "mean_score": 0.09312376861735254,
+          "prevalence": 0.09191530317613089
+        }
+      ],
+      "mean_ap": 0.09763841992779164
+    }
+  },
+  "selected": "gradient_boosting",
+  "test": {
+    "prevalence": {
+      "average_precision": 0.09035326086956522,
+      "roc_auc": 0.5,
+      "brier": 0.08219675148097363,
+      "mean_score": 0.09303698238494883,
+      "prevalence": 0.09035326086956522
+    },
+    "logistic": {
+      "average_precision": 0.09925898015753401,
+      "roc_auc": 0.524672813891005,
+      "brier": 0.08214837915576668,
+      "mean_score": 0.09312733589394807,
+      "prevalence": 0.09035326086956522
+    },
+    "gradient_boosting": {
+      "average_precision": 0.0980739687681468,
+      "roc_auc": 0.5316631550663232,
+      "brier": 0.08226177040739659,
+      "mean_score": 0.09316411162989356,
+      "prevalence": 0.09035326086956522,
+      "threshold_diagnostic": {
+        "threshold": 0.11929350985064016,
+        "flagged": 1111,
+        "true_positive": 118,
+        "false_positive": 993,
+        "false_negative": 1079,
+        "true_negative": 11058,
+        "precision": 0.10621062106210621,
+        "recall": 0.0985797827903091,
+        "flagged_share": 0.08386171497584541
+      },
+      "reliability": [
+        {
+          "n": 1325,
+          "mean_score": 0.06500887944505188,
+          "observed_rate": 0.0709433962264151
+        },
+        {
+          "n": 1325,
+          "mean_score": 0.07514813576127018,
+          "observed_rate": 0.07698113207547169
+        },
+        {
+          "n": 1325,
+          "mean_score": 0.08060821996151771,
+          "observed_rate": 0.08377358490566038
+        },
+        {
+          "n": 1324,
+          "mean_score": 0.08529220555404422,
+          "observed_rate": 0.09592145015105741
+        },
+        {
+          "n": 1325,
+          "mean_score": 0.08943435737725625,
+          "observed_rate": 0.10264150943396226
+        },
+        {
+          "n": 1325,
+          "mean_score": 0.09317397922904277,
+          "observed_rate": 0.07622641509433963
+        },
+        {
+          "n": 1324,
+          "mean_score": 0.09730105731612765,
+          "observed_rate": 0.09365558912386707
+        },
+        {
+          "n": 1325,
+          "mean_score": 0.10224344644081496,
+          "observed_rate": 0.09962264150943397
+        },
+        {
+          "n": 1325,
+          "mean_score": 0.11017066347543067,
+          "observed_rate": 0.09660377358490566
+        },
+        {
+          "n": 1325,
+          "mean_score": 0.1332573529003495,
+          "observed_rate": 0.10716981132075472
+        }
+      ],
+      "batch_bootstrap_ap": {
+        "batches": 8,
+        "replicates": 300,
+        "interval": [
+          0.09109651842612843,
+          0.10637425613702552
+        ],
+        "lift_over_prevalence_interval": [
+          0.0023772168184425114,
+          0.014636415257197775
+        ]
+      },
+      "batch_metrics": [
+        {
+          "n": 2298,
+          "positives": 192,
+          "average_precision": 0.08648380266997169,
+          "roc_auc": 0.5204190902975625,
+          "brier": 0.07688633748820013,
+          "mean_score": 0.09310849560877821,
+          "prevalence": 0.0835509138381201,
+          "ap_lift": 0.0029328888318515822
+        },
+        {
+          "n": 802,
+          "positives": 73,
+          "average_precision": 0.10405330825249823,
+          "roc_auc": 0.5451453482909596,
+          "brier": 0.08266648261939331,
+          "mean_score": 0.09230633701351339,
+          "prevalence": 0.09102244389027432,
+          "ap_lift": 0.013030864362223907
+        },
+        {
+          "n": 1844,
+          "positives": 175,
+          "average_precision": 0.11476578871924367,
+          "roc_auc": 0.5470101857399641,
+          "brier": 0.08566921423174771,
+          "mean_score": 0.09310088281507242,
+          "prevalence": 0.09490238611713665,
+          "ap_lift": 0.01986340260210702
+        },
+        {
+          "n": 2257,
+          "positives": 213,
+          "average_precision": 0.10635127290517182,
+          "roc_auc": 0.5358199424859661,
+          "brier": 0.08548919586575411,
+          "mean_score": 0.09333787078579817,
+          "prevalence": 0.09437306158617634,
+          "ap_lift": 0.011978211318995485
+        },
+        {
+          "n": 1864,
+          "positives": 163,
+          "average_precision": 0.11379302076634121,
+          "roc_auc": 0.5427103508221436,
+          "brier": 0.07959208804117983,
+          "mean_score": 0.09312395920773264,
+          "prevalence": 0.08744635193133048,
+          "ap_lift": 0.02634666883501073
+        },
+        {
+          "n": 1140,
+          "positives": 108,
+          "average_precision": 0.10641955497330112,
+          "roc_auc": 0.5476869796152741,
+          "brier": 0.0857512304767969,
+          "mean_score": 0.09253534327209623,
+          "prevalence": 0.09473684210526316,
+          "ap_lift": 0.011682712868037959
+        },
+        {
+          "n": 1639,
+          "positives": 161,
+          "average_precision": 0.09598539595889022,
+          "roc_auc": 0.49973524739659936,
+          "brier": 0.08919871397900656,
+          "mean_score": 0.09384960190909135,
+          "prevalence": 0.09823062843197071,
+          "ap_lift": -0.0022452324730804912
+        },
+        {
+          "n": 1404,
+          "positives": 112,
+          "average_precision": 0.08597735112138882,
+          "roc_auc": 0.5243669836355596,
+          "brier": 0.07377828958141266,
+          "mean_score": 0.09331246052854403,
+          "prevalence": 0.07977207977207977,
+          "ap_lift": 0.006205271349309052
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Positive label means the value 1 in the supplied Loan Status field.",
+    "No verified origination timestamps, observation horizon, label definition or source provenance.",
+    "Batch holdout is not a temporal validation or an independent borrower split.",
+    "The unlabelled file is audited only; no performance or individual scores are reported.",
+    "The threshold is an offline diagnostic, not a lending rule."
+  ],
+  "source_sha256": {
+    "train": "afb3bf19ab0925c135ca0ecf1387b6089a6901edb5c63986153c8fe8062b8e18",
+    "test": "307b2e16392a915dcdc8cfa8a56fdd230615fca3e6eaa813e9d8386d41824d14"
+  }
+}
