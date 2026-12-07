@@ -105,12 +105,26 @@ def diagnostic(y,p,threshold):
             "flagged_share":(tp+fp)/len(y)}
 
 
-def reliability(y,p,bins=10):
-    y=np.asarray(y);p=np.asarray(p)
-    group=np.minimum((p*bins).astype(int),bins-1)
-    return [{"n":int((group==i).sum()),"mean_score":float(p[group==i].mean()),
-             "observed_rate":float(y[group==i].mean())}
-            for i in range(bins) if (group==i).any()]
+def reliability(y,p,bins=10,minimum=30):
+    """Equal-frequency score groups, keeping tied scores together and merging small bins."""
+    y=np.asarray(y);p=np.asarray(p,dtype=float)
+    if y.ndim!=1 or p.shape!=y.shape or not len(y) or bins<1 or minimum<1:
+        raise ValueError("Invalid reliability inputs")
+    if not np.isfinite(p).all() or np.any((p<0)|(p>1)) or not np.isin(y,[0,1]).all():
+        raise ValueError("Expected binary labels and finite scores in [0,1]")
+    edges=np.unique(np.quantile(p,np.linspace(0,1,bins+1)))
+    group=np.searchsorted(edges[1:-1],p,side="right")
+    parts=[]
+    pending=[]
+    for i in np.unique(group):
+        pending.extend(np.flatnonzero(group==i).tolist())
+        if len(pending)>=minimum:
+            parts.append(pending);pending=[]
+    if pending:
+        if parts: parts[-1].extend(pending)
+        else: parts.append(pending)
+    return [{"n":len(ix),"mean_score":float(p[ix].mean()),
+             "observed_rate":float(y[ix].mean())} for ix in parts]
 
 
 def bootstrap_ap(y,p,groups,repeats=300,seed=42):

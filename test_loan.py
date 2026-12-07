@@ -40,6 +40,15 @@ class LoanTests(unittest.TestCase):
         r=reliability([0,1,1],[0,.5,1])
         self.assertEqual(sum(x["n"] for x in r),3)
 
+    def test_reliability_minimum_and_ties(self):
+        p=np.repeat([.08,.10,.12],[51,10,51])
+        y=np.arange(len(p))%2
+        groups=reliability(y,p)
+        self.assertEqual(sum(g["n"] for g in groups),len(p))
+        self.assertTrue(all(g["n"]>=30 for g in groups))
+        self.assertEqual(reliability(y,np.full(len(p),.1))[0]["n"],len(p))
+        self.assertEqual(len(reliability(y,np.full(len(p),.1))),1)
+
     def test_constant_baseline(self):
         result=metrics([0,0,0,1],np.full(4,.25))
         self.assertAlmostEqual(result["average_precision"],.25)

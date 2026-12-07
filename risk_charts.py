@@ -30,12 +30,12 @@ def render(report,curves,output):
     fig,ax=plt.subplots(figsize=(6,5),layout="constrained")
     data=report["test"][report["selected"]]["reliability"]
     x=[v["mean_score"] for v in data];y=[v["observed_rate"] for v in data]
-    limit=max(.2,max(x+y)*1.15)
+    limit=max(.15,max(x+y)*1.15)
     ax.plot([0,limit],[0,limit],linestyle="--",color="#909090",label="Perfect agreement")
     ax.scatter(x,y,s=[25+180*v["n"]/max(d["n"] for d in data) for v in data],
-               color="#344e70",label="Observed bins")
+               color="#344e70",label="Score groups")
     ax.set(xlim=(0,limit),ylim=(0,limit),xlabel="Mean model score",ylabel="Observed positive label share")
-    ax.set_title("Score reliability on held-out batches",loc="left")
+    ax.set_title("Observed label rates across score groups",loc="left")
     ax.legend(frameon=False)
     # Mark sparse bins explicitly rather than imply their estimates are stable.
     for v in data:
